@@ -4,14 +4,13 @@ from ibm_watsonx_ai.metanames import GenTextParamsMetaNames as GenParams
 from ibm_watsonx_ai.metanames import EmbedTextParamsMetaNames
 from ibm_watsonx_ai import Credentials
 from langchain_ibm import WatsonxLLM, WatsonxEmbeddings
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import Chroma
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.chains import RetrievalQA
 from huggingface_hub import HfFolder
-from watsonx import WatsonxLLM
-
-import gradio as gr
+from langchain_ibm import WatsonxLLM
+import gradio
 
 def warn(*args, **kwargs):
     pass
@@ -89,13 +88,14 @@ def retriever_qa(file, query):
     response = qa.invoke(query)
     return response ['result']
 
-rag_application = gr.interface(
+rag_application = gradio.interface(
     fn = retriever_qa,
     allow_flagging = False,
-    inputs = [gr.File(label="Upload PDF File", file_count="single", file_types=['.pdf'], type="filepath"),
-    gr.Textbox(label="Input Query", lines=2, placeholder="Type your question here...")
+    inputs = [
+        gradio.File(label="Upload PDF File", file_count="single", file_types=['.pdf'], type="filepath"),
+        gradio.Textbox(label="Input Query", lines=2, placeholder="Type your question here...")
     ],
-    outputs = gr.Textbox(label=label),
+    outputs = gradio.Textbox(label="Output Query"),
     title = 'QA LangChain Documemnt Loading Bot',
     description = "Upload a PDF document and ask any question."
 )
